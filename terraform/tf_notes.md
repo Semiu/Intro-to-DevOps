@@ -10,10 +10,10 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
  - Error of `Your query returned no results` when `aws_ami`, or any resource name, is used is often caused by (1) no available resource in the definition within the specified region, (2) name filter match with the current naming convention.
  - Terraform state, tracked by the `terraform.tfstate` file, is the kept and consistently updated records of resources managed by Terraform. When `terraform apply` is executed, terraform compares the record in its state with the actual record, that is available service in the actual environment. 
  - If the `terraform.tfstate` file is accidentally deleted, Terraform can no longer track the resources and the next plan might recreate or dcuplicate resources
- - Another important and related file is the `terraform.tfstate.backup` which backs up the previous state file before Terraform writes anything new to the state file. It is used for recovery in case of accidental modification.
+ - Another important and related file is the `terraform.tfstate.backup` which backs up the previous state file before Terraform writes anything new to the state file. It is used for recovery in case of accidental modification. The state file serves as resource and dependency management tool
    It will then plan for creating or modifying the services as defined in the terraform file, if it does not exist in the actual environment.
  - Idempotency - due to the state tracking, it does not matter the number of times the `terraform apply` is run, it will only apply once as the state would indicate that the service is already in place.
- - Drift - when a service is already in the computing environment, but not tracked by Terraform state, it is recommended such service is imported into the terraform state for immediate and subsequent management to avoid duplication because TF would re-create resources that the state has no knowledge of.
+ - Drift - when a service is already in the real computing environment, but not tracked by Terraform state, it is recommended such service is imported into the terraform state for immediate and subsequent management to avoid duplication because TF would re-create resources that the state has no knowledge of. It could also be that a hithertho tracked real life infrastructure has been altered by an external pipeline, person, or agent. State file now no longer matches the real world configuration
  - There are terraform state commands that can be used to manipulate the state without a complete destruction of the existing resource, especially if it is just trivial activiites like file naming, resource migration, etc. These are further described in the `Commands and their uses` section.
  - Almost every thing you build, especially as resource, has its TF-recognizable resource type name which must conform. This also applies to field name within the resource.
  - The Terraform workflow starts with (i) write - creating and modifying the TF configuration files (this is done by you), (ii) plan - preview changes before applying them (TF does this based on what it sees in the configuration files),
@@ -22,7 +22,7 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
   - Whenever a TF project has different sub-directories of different even if similar Terraform configurations, `terraform init` has to be run seperately for each of these sub-directories so that their respective configurations are initialized.
   - Marking a variable as `sensitive = true` does not prevent it from being written to state. It only ensures that the value is redacted in the CLI output and logs, but still stored in the state file. Therefore, the state file can contain sensitive values in plaintext by default. 
   -  You can use `sensiitve` in input variable to prevent TF from outputing it during plan and apply. The exception to this is if the said sensitive parameter is used as part of another concatenated output variable. That is, if such values are not flagged as `sensitive = true`.
-  - Protecting secrets is reliably through remote backend with encryption at rest.
+  - Protecting secrets is reliably through remote backend with encryption at rest (security) and locking to prevent concurrent writes to state file. Other benefits include collaboration and audit trails through versioning 
 
 
  ### Basics of HashiCorp Configuration Language (HCL)
@@ -152,7 +152,7 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
  (v) output - displays or shares essential information about resources after deployment; enables module integration by allowing data passing from one module to the others;
  improves workflow efficiency. Outputs are stored in the Terraform state file and can be accessed without rerunning the configuration, but rather by using the `terraform output` command.
 
- (vi) terraform - settings like version about TF, the backend setting, S3/dynamo db to be used for remote state file management, etc. in essence, it sets up global configuration of the TF to be used in a project
+ (vi) terraform - settings like version about TF, the backend setting, S3/dynamo db to be used for remote state file management, etc. In essence, it sets up global configuration of the TF to be used in a project. Worth noting that, the backend configuration goes to the terraform bloc, not the provider's bloc.
 
  (vii) module - reusable configurations that group related resources together so that they can share configuration. `version` argument can be included in the `module` block that sources from a registry to pin down a specific module release and avoid unneccesary upgrades. TF modules can be passed inputs through the consuming root module. However, for this to be possible, the imported module must have declared the variable with or without a default value.
  A variable value assigned to the imported module can be dynamically accessed by the root module if the variable is declared as outputs in the importing module.
@@ -204,7 +204,7 @@ Terraform CLI generally provides unified workflow that ensures consistency and r
 
 `terraform init -reconfigure` allows you to reconfigure the backend without copying the exisiting state. It supports changing the backend configuration without transfering the existing state data.
 
-`terraform init -migrate-state` is used to migrate state data from one backend to another, rather than simply reconfiguring the backend without copying the existing state.
+`terraform init -migrate-state` is used to migrate state data from one backend to another (typically from local to remote or vice versa), rather than simply reconfiguring the backend without copying the existing state.
 
 The `.terraform/providers` stores cached versions of the configuration's providers - a kinda toolbox needed by TF to get its work done. The `.terraform/modules` contains downloaded versions of modules referenced in the configurarion files. 
 The command is also going to be required anytime the backend settings changed (provider version, provider change), the module is updated with a new one, etc. `init` also produces `.terraform.lock.hcl` in the working directory. 
@@ -215,7 +215,7 @@ The `.terraform.lock.hcl` file locks dependency versions for consistency across 
 `terraform plan` - Previews changes to be applied. It generates an execution plan that shows the changes TF will make to the real-world resources to match the desired state configuration. The plan shows the resources to be created, giving the opportunity to revise and avoid unintended changes. 
 This is the first time that TF reaches out to the providers' platform through its APIs. Though, it is not required since `terraform apply` can be applied directly but it is advisable so that planned changes are reviewed. To output the TF plan for external saving, use `terraform plan -out`.
 
-`terraform plan -refresh-only` - Will show how the state would be updated to match the current real-world values without making any changes
+`terraform plan -refresh-only` - Will show how the state would be updated to match the current real-world values without making any changes. There is also the `apply` option `terraform apply -refresh-only` which updates the state file and can write changes. This is used when there is a state drift and the corrective approach chosen is to make the state file to reflect the changes that were externally done to the real world infrastructure. You will then have to edit the configuration file to match the refreshed state file.
 
 `terraform plan -out` - helps in situations whereby plans need to be approved before being applied. The output is guaranted to be applied. Saving terraform plan is through `terraform plan -out=myplan_file.tfplan`. The `myplan_file` is a placeholder for any filename. 
 You don't need the extension to be be `.tfplan` either, though it has become a kind of industry convention. Applying the saved plan is through `terraform apply myplan_file.tfplan` command.
@@ -229,8 +229,6 @@ TF apply can be done in varieties of ways: (i) The `terraform apply` way where y
 `terraform apply -var instance_type=[INSTANCE_NAME]` for example, can be used to add variable value to the environment. Another way of using the `apply` command. An exampleof this is `t4.micro`
 
 `terraform apply -target [target-module]` - used to target a particular module for terraform apply. The `[target-module]` can be `module.vpc`, for example.
-
-`terraform apply -refresh-only` - updates the state file and can write changes
 
 `terraform taint [resource-name]` - is used when a partiular resource is needed to be re-created. An example in the `terraform/first-steps` directory is `aws_instance.web`. The `terraform apply` command would then be applied to complete the re-creation.
 
@@ -251,17 +249,20 @@ to create it in its next `terraform apply`. Resources not managed bt TF are not 
 
 `terraform console` - used to demonstrate TF commands, functions, for example, reading terraform configuration, all through the CLI.
 
-`terraform state` - to manage/ manipulate items in the state file. 
+`terraform state` - to manage/ manipulate items in the state file. This set of commands comes handy when inspecting the statefile, especially for debugging purpose.
 
-`terraform state list` lists the resources being managed by the state file at the time. Other `terraform state` related commands are:
-  - `terraform state mv` - move an item in the state (or rename). The `moved` bloc addresses this in the Terraform's HCL
+`terraform state list` lists the resources being managed by the state file at the time. Just a quick inventory. No details; no attributes. Just the addresses of the resources being managed.
+
+`terraform state replace-provider` - replace a provider (like AWS) in the state file
+Other `terraform state` (legacy, but stil functional) related commands are:
+  - `terraform state mv` - move an item in the state (or rename). The `moved` bloc addresses this in the Terraform's HCL.
   - `terraform state pull` - pull current state and outpfut to stdout
   - `terraform state push` - overwrite state by pushing local file to statefile
-  - `terraform state replace-provider` - replace a provider (like AWS) in the state file
   - `terraform state rm` - remove item from state
-  - `terraform state show` - shows a specified item, resource address, in state
 
-`terraform show` - to display information about your managed infrastructure. Displays the entire state file without requiring any additional arguments
+`terraform show` - to display information about your managed infrastructure. Displays the entire state file without requiring any additional arguments.
+
+The `terraform state show` and `terraform state list` are the primary CLI commands. They are best used together by firstly using `terraform state list` to list the addresses of the resource and identify the specifc address that could be further detailed using `terraform state show <address>`
 
 `terraform import` - to bring existing infrastructure under Terraform's management
 
@@ -319,6 +320,7 @@ Then, `vcp_id = local.vcp` will point to the vcp in the locals. For `module.vpc_
 - This allows you to see the planned changes and the potential impacts directly from the HCP Terraform environment.
 - The HCP Terraform private registry allows you to publish and maintain a set of custom modules that are only accesible within your organization.
 - The HCP Terraform agents are responsible for executing Terraform runs in the HCP environment. They do not have the functionality to publish and maintain custom modules for organizations.
+- A `cloud` bloc, instead of `backend` bloc, is used for remote state configuration when using the HCP terraform.
 
 ### Terraform Cloud
 - Terraform cloud workspaces are different than the local TF workspaces.
