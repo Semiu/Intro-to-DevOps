@@ -266,7 +266,7 @@ The `terraform state show` and `terraform state list` are the primary CLI comman
 
 `terraform import` - to bring existing infrastructure under Terraform's management
 
-`terraform workspace` - new, list, show, select and delete terraform workspaces
+`terraform workspace` - new (create a new workspace), list (lists all workspace), show (display the current workspace), select (using with <workspace_name>, change to the selected namespace) and delete (to delete a workspace; though you can't delete the default workspace or the current workspace)terraform workspaces
 
 `ssh -i webkey ubuntu@54.167.108.53` where ubuntu is the EC2 (Elastic Compute Cloud) AMI, and 54.167.108.53 is the public ip
 
@@ -322,10 +322,14 @@ Then, `vcp_id = local.vcp` will point to the vcp in the locals. For `module.vpc_
 - The HCP Terraform agents are responsible for executing Terraform runs in the HCP environment. They do not have the functionality to publish and maintain custom modules for organizations.
 - A `cloud` bloc, instead of `backend` bloc, is used for remote state configuration when using the HCP terraform.
 
-### Terraform Cloud
+### Terraform Cloud (Workspaces)
 - Terraform cloud workspaces are different than the local TF workspaces.
 - Local workspaces still use the same directory, with the same variables and credentials. The state is empty for every workspace, but the state is just another
 file within the same project.
+- Therefore, Terraform workspaces is an ibuilt feature that helps in managing multiple environments from a single Terraform configuration
+  Consider managing dev, pre-prod, QA, etc, different environment but of the same configuration. Instead of creating multiple working directories, of the same code and subject to multiple places for continous code maintenance, workspaces solves this problem. A single working directory deploys to multiple places and each of them has its own state file.
+  Workspace is a named container for a separate instance of your Terraform state. Additional workspace is created in `terraform.tfstate.d/`, and in this each 
+  environment has its own sub-directory. Terraform workspace (sub) commands are used in working with workspace.
 - Terraform cloud is more isolated - every project is with its own variable, secrets, credentials and state. State supports multiple versions.
 - Workspace is recommended in Terraform cloud to split monolithic teraform projects into smaller projects.
 - Terraform Cloud has Sentinel, a paid feature that provides embedded policy-as-code framework.
