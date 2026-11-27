@@ -13,7 +13,8 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
  - Another important and related file is the `terraform.tfstate.backup` which backs up the previous state file before Terraform writes anything new to the state file. It is used for recovery in case of accidental modification. The state file serves as resource and dependency management tool
    It will then plan for creating or modifying the services as defined in the terraform file, if it does not exist in the actual environment.
  - Idempotency - due to the state tracking, it does not matter the number of times the `terraform apply` is run, it will only apply once as the state would indicate that the service is already in place.
- - Drift - when a service is already in the real computing environment, but not tracked by Terraform state, it is recommended such service is imported into the terraform state for immediate and subsequent management to avoid duplication because TF would re-create resources that the state has no knowledge of. It could also be that a hithertho tracked real life infrastructure has been altered by an external pipeline, person, or agent. State file now no longer matches the real world configuration
+ - Drift - when a service is already in the real computing environment, but not tracked by Terraform state, it is recommended such service is imported into the terraform state for immediate and subsequent management to avoid duplication because TF would re-create resources that the state has no knowledge of. 
+ - It could also be that a hithertho tracked real life infrastructure has been altered by an external pipeline, person, or agent. State file now no longer matches the real world configuration
  - There are terraform state commands that can be used to manipulate the state without a complete destruction of the existing resource, especially if it is just trivial activiites like file naming, resource migration, etc. These are further described in the `Commands and their uses` section.
  - Almost every thing you build, especially as resource, has its TF-recognizable resource type name which must conform. This also applies to field name within the resource.
  - The Terraform workflow starts with (i) write - creating and modifying the TF configuration files (this is done by you), (ii) plan - preview changes before applying them (TF does this based on what it sees in the configuration files),
@@ -82,7 +83,8 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
  - Embrace appropriate use of file extensions, formatting, organization, commenting and documentations, and avoid using hard-coded values.
  - TF supports equality `==`, `!=`, `>`, `>`, `<=`, `>=`, `&&`, `||`, and unary `!`
  - The important difference between `for` and `for_each` loop is that, the former is used on list, map, or any data structure with iterable capability, but the latter is for nested block, allowing looping over data and output multiple literal blocks.
- - Considering the difference between `count` and `for_each`: For a conditional statement of whether a resource should be created or not (1 or 0), `count` will be sufficient. However, when it becomes two or more resources, `count` is limited in versatility because it works with List data type and a deletion of one item in the list will make the access index number to shift, breaking the access. Map data type, where `for_each` shines solves this problem because key/value is used (not the index) as access point and they do not change based on item deletion.
+ - Considering the difference between `count` and `for_each`: For a conditional statement of whether a resource should be created or not (1 or 0), `count` will be sufficient. However, when it becomes two or more resources, `count` is limited in versatility because it works with List data type and a deletion of one item in the list will make the access index number to shift, breaking the access. 
+ - Map data type, where `for_each` shines solves this problem because key/value is used (not the index) as access point and they do not change based on item deletion.
  - Terraform block types are:
   (i) Provider - to connect TF to cloud platforms, 
     - When usingthe same provider of different multiple configurations in the same project, we need to provide the `alias` attribute for each of these configurations. Therefore, the provider alias is now referenced in each of the resource block.
@@ -154,7 +156,8 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
 
  (vi) terraform - settings like version about TF, the backend setting, S3/dynamo db to be used for remote state file management, etc. In essence, it sets up global configuration of the TF to be used in a project. Worth noting that, the backend configuration goes to the terraform bloc, not the provider's bloc.
 
- (vii) module - reusable configurations that group related resources together so that they can share configuration. `version` argument can be included in the `module` block that sources from a registry to pin down a specific module release and avoid unneccesary upgrades. TF modules can be passed inputs through the consuming root module. However, for this to be possible, the imported module must have declared the variable with or without a default value.
+ (vii) module - reusable configurations that group related resources together so that they can share configuration. `version` argument can be included in the `module` block that sources from a registry to pin down a specific module release and avoid unneccesary upgrades. TF modules can be passed inputs through the consuming root module. 
+ However, for this to be possible, the imported module must have declared the variable with or without a default value.
  A variable value assigned to the imported module can be dynamically accessed by the root module if the variable is declared as outputs in the importing module.
 
  ```terraform 
@@ -215,7 +218,8 @@ The `.terraform.lock.hcl` file locks dependency versions for consistency across 
 `terraform plan` - Previews changes to be applied. It generates an execution plan that shows the changes TF will make to the real-world resources to match the desired state configuration. The plan shows the resources to be created, giving the opportunity to revise and avoid unintended changes. 
 This is the first time that TF reaches out to the providers' platform through its APIs. Though, it is not required since `terraform apply` can be applied directly but it is advisable so that planned changes are reviewed. To output the TF plan for external saving, use `terraform plan -out`.
 
-`terraform plan -refresh-only` - Will show how the state would be updated to match the current real-world values without making any changes. There is also the `apply` option `terraform apply -refresh-only` which updates the state file and can write changes. This is used when there is a state drift and the corrective approach chosen is to make the state file to reflect the changes that were externally done to the real world infrastructure. You will then have to edit the configuration file to match the refreshed state file.
+`terraform plan -refresh-only` - Will show how the state would be updated to match the current real-world values without making any changes. There is also the `apply` option `terraform apply -refresh-only` which updates the state file and can write changes. 
+This is used when there is a state drift and the corrective approach chosen is to make the state file to reflect the changes that were externally done to the real world infrastructure. You will then have to edit the configuration file to match the refreshed state file.
 
 `terraform plan -out` - helps in situations whereby plans need to be approved before being applied. The output is guaranted to be applied. Saving terraform plan is through `terraform plan -out=myplan_file.tfplan`. The `myplan_file` is a placeholder for any filename. 
 You don't need the extension to be be `.tfplan` either, though it has become a kind of industry convention. Applying the saved plan is through `terraform apply myplan_file.tfplan` command.
@@ -273,7 +277,8 @@ The `terraform state show` and `terraform state list` are the primary CLI comman
 ### Using Environment variables with the CLI
 - Environment variables provide a way of passing configuration settings and credentials into TF without hardcoding them.
 - They secure sensitive data API and allows TF to pick them up automatically, especially when interacting with API keys, authentication tokens, etc.
-- Commonly used env variables are `TF_LOG` (setting the level of console logging for debugging and monitoring); `TF_VAR_svr_name` as an example of variable name to be passed through the environment, requiring it is prefixed by `TF_VAR_` where `svr_name` is just an example of the variable name identifier; `AWS_ACCESS_KEY_ID` as an example of any cloud provider security credentials.
+- Commonly used env variables are `TF_LOG` (setting the level of console logging for debugging and monitoring); `TF_VAR_svr_name` as an example of variable name to be passed through the environment, requiring it is prefixed by `TF_VAR_` where `svr_name` is just an example of the variable name identifier; 
+`AWS_ACCESS_KEY_ID` as an example of any cloud provider security credentials.
 
 ### Using the CLI for help
 - Terraform's CLI provides some learning resources. First, the autocomplete helps in completing a command by pressing the tab key after typing `terraform`. However, the autocomplete installation must be first done through `terraform -install-autocomplete`.
@@ -313,7 +318,11 @@ There is AWS Cloud Control API for providers without standards AWS APIs
 Then, `vcp_id = local.vcp` will point to the vcp in the locals. For `module.vpc_id.actual_id` to work, there MUST be `module.vpc_id.output` where `actual_id` is one of the variables declared as outputs for the `vpc_id` module.
 - Comparing data sources with variables: variables are static and datasources are dynamic.
 
-### HCP Terraform
+### HashiCorp Platform (HCP) Terraform
+- HCP Terraform is a hosted service that helps teams use Terraform to provision infrastructure. It helps teams collaborate. manage remote state and automate workflows.
+- Not a different type of Terraform. Same code still works; the where and how the code runs is what changes
+- HCP helps with secure remote storage with a single source of truth, encrypted at rest and state locking built-in. Remote execution and governance and policy (cost estimation and drift detection).
+- Confuguration written locally, but `plan` and `apply` execute remotely
 - The purpose of a run trigger in HCP Terraform is to automatically queue a new run in one workspace after another workspace applies succesfully. This helps in orchestrating the workflow and dependencies between different workspaces and ensuring that changes are applied in the correct order.
 - The recommended steps (workflow) for deploying a new resource in a HCP terraform connected to a version-controlled system repository is (a) add the new resource block to the TF configuration in the repo, -> (b) open a pull request with the change, -> (c) after the plan is generated, approve the apply in HCP terraform.
 - When running terraform plan in a CLI-driven workflow with HCP Terraform, the plan operation is executed on the HCP terraform infrastructure and the results are then streamed back to your terminal for review and analysis. 
@@ -326,8 +335,9 @@ Then, `vcp_id = local.vcp` will point to the vcp in the locals. For `module.vpc_
 - Terraform cloud workspaces are different than the local TF workspaces.
 - Local workspaces still use the same directory, with the same variables and credentials. The state is empty for every workspace, but the state is just another
 file within the same project.
-- Therefore, Terraform workspaces is an ibuilt feature that helps in managing multiple environments from a single Terraform configuration
-  Consider managing dev, pre-prod, QA, etc, different environment but of the same configuration. Instead of creating multiple working directories, of the same code and subject to multiple places for continous code maintenance, workspaces solves this problem. A single working directory deploys to multiple places and each of them has its own state file.
+- Therefore, Terraform workspaces is an inbuilt feature that helps in managing multiple environments from a single Terraform configuration
+  Consider managing dev, pre-prod, QA, etc, different environment but of the same configuration. Instead of creating multiple working directories, of the same code and subject to multiple places for continous code maintenance, workspaces solves this problem. 
+  A single working directory deploys to multiple places and each of them has its own state file.
   Workspace is a named container for a separate instance of your Terraform state. Additional workspace is created in `terraform.tfstate.d/`, and in this each 
   environment has its own sub-directory. Terraform workspace (sub) commands are used in working with workspace.
 - Terraform cloud is more isolated - every project is with its own variable, secrets, credentials and state. State supports multiple versions.
