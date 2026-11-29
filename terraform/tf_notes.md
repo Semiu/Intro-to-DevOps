@@ -5,7 +5,7 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
 ###  General Notes
  - Data sources can be defined and reused in another resource by using the dot`[.]` operation as access pointer. For example, `data.ami_virtual.ubuntu.id` is pointing to a data map defined, named `data` and with `ami_virtual` and `ubuntu` as identifiers.
  - ![Terraform registry](https://registry.terraform.io/) is a resource for samples of this data sources. There is also ![Terrafrom HashiCorp developer note](https://developer.hashicorp.com/terraform/intro) for documentation and learning resources on Terraform. 
- - The TF built-in functions like `file`, `join`, etc. are enumerated in this documentation.
+ - The TF built-in functions like `file`, `join`, etc. are enumerated in the documentation. The core functions are into three broad types - numeric, string, and type conversions
  - The provider section of the Terraform's registry, among others, extensively describe the resource templates and the attribute reference. There are resource names, resource types, etc, such as `public_ip` and `public_subnets` that must be written as defined in the Terraform documentation.
  - Error of `Your query returned no results` when `aws_ami`, or any resource name, is used is often caused by (1) no available resource in the definition within the specified region, (2) name filter match with the current naming convention.
  - Terraform state, tracked by the `terraform.tfstate` file, is the kept and consistently updated records of resources managed by Terraform. When `terraform apply` is executed, terraform compares the record in its state with the actual record, that is available service in the actual environment. 
@@ -322,14 +322,14 @@ Then, `vcp_id = local.vcp` will point to the vcp in the locals. For `module.vpc_
 - HCP Terraform is a hosted service that helps teams use Terraform to provision infrastructure. It helps teams collaborate. manage remote state and automate workflows.
 - Not a different type of Terraform. Same code still works; the where and how the code runs is what changes
 - HCP helps with secure remote storage with a single source of truth, encrypted at rest and state locking built-in. Remote execution and governance and policy (cost estimation and drift detection).
-- Confuguration written locally, but `plan` and `apply` execute remotely
+- Configuration written locally, but `plan` and `apply` execute remotely. Results are streamed back to the CLI.
 - The purpose of a run trigger in HCP Terraform is to automatically queue a new run in one workspace after another workspace applies succesfully. This helps in orchestrating the workflow and dependencies between different workspaces and ensuring that changes are applied in the correct order.
 - The recommended steps (workflow) for deploying a new resource in a HCP terraform connected to a version-controlled system repository is (a) add the new resource block to the TF configuration in the repo, -> (b) open a pull request with the change, -> (c) after the plan is generated, approve the apply in HCP terraform.
 - When running terraform plan in a CLI-driven workflow with HCP Terraform, the plan operation is executed on the HCP terraform infrastructure and the results are then streamed back to your terminal for review and analysis. 
 - This allows you to see the planned changes and the potential impacts directly from the HCP Terraform environment.
 - The HCP Terraform private registry allows you to publish and maintain a set of custom modules that are only accesible within your organization.
 - The HCP Terraform agents are responsible for executing Terraform runs in the HCP environment. They do not have the functionality to publish and maintain custom modules for organizations.
-- A `cloud` bloc, instead of `backend` bloc, is used for remote state configuration when using the HCP terraform.
+- A `cloud` bloc,within the `terraform` bloc, instead of `backend` bloc, is used for remote state configuration when using the HCP terraform.
 
 ### Terraform Cloud (Workspaces)
 - Terraform cloud workspaces are different than the local TF workspaces.
