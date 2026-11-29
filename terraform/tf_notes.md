@@ -270,14 +270,17 @@ The `terraform state show` and `terraform state list` are the primary CLI comman
 
 `terraform import` - to bring existing infrastructure under Terraform's management
 
-`terraform workspace` - new (create a new workspace), list (lists all workspace), show (display the current workspace), select (using with <workspace_name>, change to the selected namespace) and delete (to delete a workspace; though you can't delete the default workspace or the current workspace)terraform workspaces
+`terraform workspace` - new (create a new workspace), list (lists all workspace), show (display the current workspace), select (using with <workspace_name>, change to the selected namespace) and delete (to delete a workspace; though you can't delete the default workspace or the current workspace) terraform workspaces
 
 `ssh -i webkey ubuntu@54.167.108.53` where ubuntu is the EC2 (Elastic Compute Cloud) AMI, and 54.167.108.53 is the public ip
 
 ### Using Environment variables with the CLI
 - Environment variables provide a way of passing configuration settings and credentials into TF without hardcoding them.
 - They secure sensitive data API and allows TF to pick them up automatically, especially when interacting with API keys, authentication tokens, etc.
-- Commonly used env variables are `TF_LOG` (setting the level of console logging for debugging and monitoring); `TF_VAR_svr_name` as an example of variable name to be passed through the environment, requiring it is prefixed by `TF_VAR_` where `svr_name` is just an example of the variable name identifier; 
+- Commonly used env variables are `TF_LOG` (setting the level of console logging for debugging and monitoring). When set to `TRACE`, you get the most detailed logging for bug reporting. Then followed by `DEBUG` (not as detailed as `TRACE`). Next is `INFO`, showing general information. Next is `WARN`, and lastly, `ERROR`.
+- Logging can be enabled at Core and Provider, separately: `TF_LOG_CORE=TRACE` and/pr `TF_LOG_PROVIDER=TRACE`.
+- `TF_LOG_PATH` needs to be set as dependency with a log file where the debug messages would be logged.
+- Other env variable naming like `TF_VAR_<svr_name>` as an example of variable name to be passed through the environment, requiring it is prefixed by `TF_VAR_` where `svr_name` is just an example of the variable name identifier; 
 `AWS_ACCESS_KEY_ID` as an example of any cloud provider security credentials.
 
 ### Using the CLI for help
