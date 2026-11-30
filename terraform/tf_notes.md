@@ -4,7 +4,7 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
 
 ###  General Notes
  - Data sources can be defined and reused in another resource by using the dot`[.]` operation as access pointer. For example, `data.ami_virtual.ubuntu.id` is pointing to a data map defined, named `data` and with `ami_virtual` and `ubuntu` as identifiers.
- - ![Terraform registry](https://registry.terraform.io/) is a resource for samples of this data sources. There is also ![Terrafrom HashiCorp developer note](https://developer.hashicorp.com/terraform/intro) for documentation and learning resources on Terraform. 
+ - [Terraform registry](https://registry.terraform.io/) is a resource for samples of this data sources. There is also [Terrafrom HashiCorp developer note](https://developer.hashicorp.com/terraform/intro) for documentation and learning resources on Terraform. 
  - The TF built-in functions like `file`, `join`, etc. are enumerated in the documentation. The core functions are into three broad types - numeric, string, and type conversions
  - The provider section of the Terraform's registry, among others, extensively describe the resource templates and the attribute reference. There are resource names, resource types, etc, such as `public_ip` and `public_subnets` that must be written as defined in the Terraform documentation.
  - Error of `Your query returned no results` when `aws_ami`, or any resource name, is used is often caused by (1) no available resource in the definition within the specified region, (2) name filter match with the current naming convention.
@@ -39,6 +39,7 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
 - Terraform does not pass variables between the different files of the same module, like we do `import` in `Python`, for example. It loads them together regardless of their filenames
     - What I have in the `first-steps/instance.tf` can become:
      - `variables.tf`
+
     ```terraform
         variable "aws_region" {
             description = "AWS region to deploy resources"
@@ -46,12 +47,14 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
             }
     ```
      - `provider.tf`
+
     ```terraform
        provider "aws" {
         region = var.aws_region
         }
     ```
      - `instance.tf`
+
     ```terraform
         resource "aws_instance" "example" {
             ami           = data.aws_ami.ubuntu.id
@@ -63,6 +66,7 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
             }
     ```
      - `terraform.tfvars`
+
     ```terraform
         aws_region = "us-west-2"
     ```
@@ -71,6 +75,7 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
  The resource block is core, helps in defining specific infra to be created. In defining the resource block, we will name the type and specify the configurations, then the unique identifier for the resource.
 
  - For variables, their block type must be named `variable` as 
+
     ```terraform
         variable "image_id" = {
             type = string
@@ -88,6 +93,7 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
  - Terraform block types are:
   (i) Provider - to connect TF to cloud platforms, 
     - When usingthe same provider of different multiple configurations in the same project, we need to provide the `alias` attribute for each of these configurations. Therefore, the provider alias is now referenced in each of the resource block.
+    
     ```terraform
       provider "aws"{
         alias = "dev"
@@ -332,7 +338,7 @@ Then, `vcp_id = local.vcp` will point to the vcp in the locals. For `module.vpc_
 - This allows you to see the planned changes and the potential impacts directly from the HCP Terraform environment.
 - The HCP Terraform private registry allows you to publish and maintain a set of custom modules that are only accesible within your organization.
 - The HCP Terraform agents are responsible for executing Terraform runs in the HCP environment. They do not have the functionality to publish and maintain custom modules for organizations.
-- A `cloud` bloc,within the `terraform` bloc, instead of `backend` bloc, is used for remote state configuration when using the HCP terraform. Both `cloud` and `backend` cannot co-exist within the same project configuration.
+- A `cloud` bloc,within the `terraform` bloc, instead of `backend` bloc, is used for remote state configuration when using the HCP terraform. Both `cloud` and `backend` cannot co-exist within the same project configuration. The token login can be passed as an env variable using `TF_TOKEN_app_terraform_io=<token>` especially when using CI/CD pipeline to run the cloud terraform execution.
 - There are four types of tokens in HCP Terraform - organizational tokens (for managing teams, memberships, but does not have permission to run plans), team tokens (often used by automated services like CI/CD), user token (for user account permission level), audit token (provides read-only access)
 
 ### Terraform Cloud (Workspaces)
