@@ -332,7 +332,8 @@ Then, `vcp_id = local.vcp` will point to the vcp in the locals. For `module.vpc_
 - This allows you to see the planned changes and the potential impacts directly from the HCP Terraform environment.
 - The HCP Terraform private registry allows you to publish and maintain a set of custom modules that are only accesible within your organization.
 - The HCP Terraform agents are responsible for executing Terraform runs in the HCP environment. They do not have the functionality to publish and maintain custom modules for organizations.
-- A `cloud` bloc,within the `terraform` bloc, instead of `backend` bloc, is used for remote state configuration when using the HCP terraform.
+- A `cloud` bloc,within the `terraform` bloc, instead of `backend` bloc, is used for remote state configuration when using the HCP terraform. Both `cloud` and `backend` cannot co-exist within the same project configuration.
+- There are four types of tokens in HCP Terraform - organizational tokens (for managing teams, memberships, but does not have permission to run plans), team tokens (often used by automated services like CI/CD), user token (for user account permission level), audit token (provides read-only access)
 
 ### Terraform Cloud (Workspaces)
 - Terraform cloud workspaces are different than the local TF workspaces.
