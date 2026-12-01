@@ -9,7 +9,7 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
  - The provider section of the Terraform's registry, among others, extensively describe the resource templates and the attribute reference. There are resource names, resource types, etc, such as `public_ip` and `public_subnets` that must be written as defined in the Terraform documentation.
  - Error of `Your query returned no results` when `aws_ami`, or any resource name, is used is often caused by (1) no available resource in the definition within the specified region, (2) name filter match with the current naming convention.
  - Terraform state, tracked by the `terraform.tfstate` file, is the kept and consistently updated records of resources managed by Terraform. When `terraform apply` is executed, terraform compares the record in its state with the actual record, that is available service in the actual environment. 
- - If the `terraform.tfstate` file is accidentally deleted, Terraform can no longer track the resources and the next plan might recreate or dcuplicate resources
+ - If the `terraform.tfstate` file is accidentally deleted, Terraform can no longer track the resources and the next plan might recreate or duplicate resources
  - Another important and related file is the `terraform.tfstate.backup` which backs up the previous state file before Terraform writes anything new to the state file. It is used for recovery in case of accidental modification. The state file serves as resource and dependency management tool
    It will then plan for creating or modifying the services as defined in the terraform file, if it does not exist in the actual environment.
  - Idempotency - due to the state tracking, it does not matter the number of times the `terraform apply` is run, it will only apply once as the state would indicate that the service is already in place.
@@ -70,7 +70,7 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
     ```terraform
         aws_region = "us-west-2"
     ```
- - Block definition could has three types (i) block type, (ii) resource type and, (3) reference name. In the example of `instance.tf` above, block type is 
+ - Block definition could have three types (i) block type, (ii) resource type and, (3) reference name. In the example of `instance.tf` above, block type is 
  `resource`, resource type is `aws_instance`, and reference name is `bar`.
  The resource block is core, helps in defining specific infra to be created. In defining the resource block, we will name the type and specify the configurations, then the unique identifier for the resource.
 
@@ -93,7 +93,7 @@ Terraform works well with software automation tools like Ansible, anyway. Jenkin
  - Terraform block types are:
   (i) Provider - to connect TF to cloud platforms, 
     - When usingthe same provider of different multiple configurations in the same project, we need to provide the `alias` attribute for each of these configurations. Therefore, the provider alias is now referenced in each of the resource block.
-    
+
     ```terraform
       provider "aws"{
         alias = "dev"
@@ -354,3 +354,6 @@ file within the same project.
 - Workspace is recommended in Terraform cloud to split monolithic teraform projects into smaller projects.
 - Terraform Cloud has Sentinel, a paid feature that provides embedded policy-as-code framework.
 - Sentinel allows administrators to write policy rules (encryption, S3, tag, etc) to put controls in place to prptect or restrict what can be applied to the infrastructure
+
+### MD to PDF command
+```pandoc tf_notes.md --pdf-engine=typst -o tf_notes.pdf```
